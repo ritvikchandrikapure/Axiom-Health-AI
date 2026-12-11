@@ -1,0 +1,56 @@
+# Include inside nginx http {}. Replace domain and certificate paths before nginx -t.
+map $http_upgrade $axiom_connection_upgrade { default upgrade; '' close; }
+server {
+    listen 80;
+    server_name clinic.example.com;
+    return 301 https://clinic.example.com$request_uri;
+}
+server {
+    listen 443 ssl;
+    server_name clinic.example.com;
+    ssl_certificate /etc/ssl/axiom/fullchain.pem;
+    ssl_certificate_key /etc/ssl/axiom/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    root /opt/axiom-healthai/frontend/dist;
+    index index.html;
+    client_max_body_size 23m;
+    # Avoid recording token-bearing links, patient identifiers and IPs in edge access logs.
+    access_log off;
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options DENY always;
+    add_header Referrer-Policy no-referrer always;
+    add_header Permissions-Policy "camera=(self), microphone=(self), geolocation=(self)" always;
+    add_header Cache-Control "no-store" always;
+    location /api/ {
+        proxy_pass http://127.0.0.1:5000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_read_timeout 150s;
+        proxy_hide_header Cache-Control;
+        proxy_hide_header Referrer-Policy;
+        proxy_hide_header X-Frame-Options;
+        proxy_hide_header X-Content-Type-Options;
+        proxy_hide_header Strict-Transport-Security;
+    }
+    location /socket.io/ {
+        proxy_pass http://127.0.0.1:5000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $axiom_connection_upgrade;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_read_timeout 120s;
+    }
+    location = /pwa-sw.js { try_files $uri =404; }
+    location = /manifest.webmanifest { default_type application/manifest+json; try_files $uri =404; }
+    # Missing compiled bundles must return 404, not the SPA shell.
+    location /assets/ { try_files $uri =404; }
+    location /pwa/ { try_files $uri =404; }
+    location /emergency-offline/ { try_files $uri =404; }
+    location / { try_files $uri $uri/ /index.html; }
+    location ~ /\. { deny all; }
+}

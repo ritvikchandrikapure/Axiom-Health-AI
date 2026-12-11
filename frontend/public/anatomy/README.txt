@@ -1,0 +1,9 @@
+Reference meshes and gzip versions are pre-generated and bundled in this edition. Both original source files are included at the project root. Run npm run anatomy:setup only to rebuild (uses bundled source files first), followed by npm run anatomy:optimize. The installer uses the official BodyParts3D 4.0 PART-OF archive, selects mapped organ groups and converts the OBJ files into locally rendered smooth-normal binary meshes. No patient information is sent. Models are adult male reference anatomy, reduced polygon geometry, not a patient scan or diagnostic tool.
+BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.
+https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html
+https://creativecommons.org/licenses/by/4.0/
+Changes: group selection/merging, axis conversion, normal calculation and display colouring. Historic source files may carry earlier CC BY-SA 2.1 Japan notices; current official archive license linked above.
+
+2.3: Existing 2.2 manifest and .bin files may be copied here. To enable individual mesh selection, rebuild from your previously downloaded source files with npm run anatomy:setup -- "./partof_BP3D_4.0_obj_99.zip" "./partof_element_parts.txt". Optional structure metadata is generated in manifest.json. Names are conservative; ambiguous mappings display source IDs. New lighting and motion are illustrative.
+
+2.4: Copy existing manifest.json and .bin files from your 2.3 installation, then optionally run npm run anatomy:optimize from the project root with Vite stopped. This writes lossless .bin.gz siblings and updates the manifest; raw binaries remain available. No download or new dependencies required. Cutaway is open-surface clipping, not a reconstructed anatomical slice or scan. See documentation/UI-2.4-ANATOMY-PERFORMANCE.md.

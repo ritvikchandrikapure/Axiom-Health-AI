@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>AXIOM HealthAI | Emergency guide</title><link rel="stylesheet" href="guide.css">
+</head>
+<body><main>
+<header><a href="/emergency">AXIOM HealthAI · Emergency center (online)</a><h1 id="heading">Emergency first-aid guide</h1></header>
+<section class="urgent"><a class="call" href="tel:112" id="call">Call 112 now (India)</a><p id="warning">Do not wait for this guide. Follow emergency operator instructions. The dialer needs a supported phone and available calling service.</p></section>
+<label for="language">Language / भाषा</label><select id="language"><option value="en">English</option><option value="hi">हिंदी</option><option value="mr">मराठी</option></select>
+<label for="topic" id="topicLabel">Choose situation</label><select id="topic"><option value="unresponsive">Unresponsive adult</option><option value="chest">Possible heart attack</option><option value="accident">Accident / heavy bleeding</option></select>
+<section class="panel" aria-live="polite"><h2 id="guideTitle">Unresponsive adult</h2><ol id="steps"><li>Make sure the scene is safe. Call 112 immediately.</li><li>Check responsiveness and normal breathing for no more than 10 seconds.</li><li>If not breathing normally or only gasping, start CPR and use an AED if available. Follow the operator.</li></ol></section>
+<div class="actions"><button id="speak" type="button">Read guide aloud (local voice)</button><button id="stop" type="button">Stop voice</button></div><p id="voiceStatus" role="status"></p>
+<section class="panel"><h2>Offline preparation</h2><p>While online, save this public guide and bookmark this exact page. No patient data is saved. Offline voice and phone calling are not guaranteed.</p><button id="save" type="button">Save public guide for offline use</button><p id="offlineStatus" role="status">Offline availability not checked.</p></section>
+<footer><p id="disclaimer">Development draft for adult emergencies; clinician and translation review required before deployment. Not a substitute for emergency services or training.</p><p>References (online): <a href="https://112.gov.in/" rel="noreferrer">India ERSS</a> · <a href="https://www.redcross.org/take-a-class/cpr/performing-cpr/cpr-steps" rel="noreferrer">Red Cross CPR</a> · <a href="https://111.wales.nhs.uk/encyclopaedia/f/article/firstaid/" rel="noreferrer">NHS first aid</a> · <a href="https://www.nhs.uk/conditions/heart-attack/" rel="noreferrer">NHS heart attack</a>.</p></footer>
+<noscript>JavaScript is disabled. Call 112 immediately and follow the emergency operator.</noscript>
+</main><script type="module" src="guide.js"></script></body></html>

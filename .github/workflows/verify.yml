@@ -1,0 +1,28 @@
+name: Verify healthcare pilot
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+            tests/package-lock.json
+      - run: npm ci --prefix backend
+      - run: npm ci --prefix frontend
+      - run: npm ci --prefix tests
+      - run: npm run test:unit
+      - run: npm run test:integration
+      - run: npm run build
+      - run: npm audit --prefix backend --omit=dev --audit-level=high
+      - run: npm audit --prefix frontend --audit-level=high

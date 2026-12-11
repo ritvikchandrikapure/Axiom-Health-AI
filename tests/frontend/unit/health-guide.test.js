@@ -1,0 +1,7 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { comparePrintedRange, filterDepartment, reportTerms } from '../../../frontend/src/lib/healthGuide.js';
+test('numeric comparison uses only the supplied interval, including boundaries',()=>{assert.equal(comparePrintedRange('2.1','2','4'),'within');assert.equal(comparePrintedRange('2','2','4'),'within');assert.equal(comparePrintedRange('4','2','4'),'within');assert.equal(comparePrintedRange('1','2','4'),'below');assert.equal(comparePrintedRange('5','2','4'),'above');});
+test('comparison rejects blank, nonfinite, reversed and nonnumeric values',()=>{for(const args of [['','2','4'],['NaN','2','4'],['1','4','2'],['1mg','2','4'],['Infinity','2','4'],['1e3','2','4']])assert.equal(comparePrintedRange(...args),null);});
+test('directory matches only listed specialties and never invents doctors',()=>{const rows=[{specialty:'Dermatology'},{specialty:'General Medicine'},{specialty:'Orthopaedics'},{specialty:null}];assert.deepEqual(filterDepartment(rows,'skin'),[rows[0]]);assert.deepEqual(filterDepartment(rows,'general'),[rows[1]]);assert.deepEqual(filterDepartment(rows,'bones'),[rows[2]]);assert.deepEqual(filterDepartment(rows,'unknown'),[]);assert.deepEqual(filterDepartment(null,'skin'),[]);});
+test('report glossary entries have both languages and source links',()=>{assert.ok(reportTerms.length>=5);for(const item of reportTerms){assert.ok(item.en&&item.hi);assert.match(item.url,/^https:\/\/medlineplus\.gov\//);}});

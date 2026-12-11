@@ -1,0 +1,25 @@
+import test,{before,after} from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {api,bearer,loginAs,makeOrg,makePatient,makeUser,startTestApp,stopTestApp} from './helpers.js';
+let ctx;const tokens={};
+before(async()=>{ctx=await startTestApp();const a=await makeOrg(ctx.models,'Transport A'),b=await makeOrg(ctx.models,'Transport B');for(const [name,role,org] of [['owner','patient',a],['other','patient',a],['foreign','patient',b],['admin','org_admin',a],['doctor','doctor',a],['foreignadmin','org_admin',b]]){const {user}=await makeUser(ctx.models,{org,email:`${name}@transport.test`,roleKey:role});if(role==='patient')await makePatient(ctx.models,org,name,'Patient',{userId:user._id});tokens[name]=(await loginAs(`${name}@transport.test`)).token;}});
+after(async()=>{if(ctx)await stopTestApp(ctx.db);});
+const call=(method,path,who,body)=>{const r=api()[method]('/api/v1/transport'+path).set(bearer(tokens[who]));return body?r.send(body):r;};
+test('tenant boundaries, consent, idempotency and manual transport lifecycle',async()=>{
+ const payload={clientRequestId:randomUUID(),pickup:'Synthetic pickup',destination:'Synthetic destination',nonUrgent:true,consent:true};
+ assert.equal((await call('post','/me','owner',{...payload,nonUrgent:false})).status,400);
+ const created=await call('post','/me','owner',payload);assert.equal(created.status,201,JSON.stringify(created.body));const id=created.body.data.id;assert.equal((await call('post','/me','owner',payload)).body.data.id,id);
+ assert.equal((await call('post','/me','owner',{...payload,destination:'Changed'})).status,409);
+ for(const who of ['other','foreign'])assert.equal((await call('get','/me',who)).body.data.rows.length,0);
+ assert.equal((await call('get','/staff','owner')).status,403);assert.equal((await call('get','/staff','foreignadmin')).body.data.rows.length,0);
+ const profile={name:'Synthetic provider',phone:'1234567890',reference:'Clinic attestation',attested:true};assert.equal((await call('post','/providers','doctor',profile)).status,403);
+ const provider=await call('post','/providers','admin',profile);assert.equal(provider.status,201,JSON.stringify(provider.body));const providerId=provider.body.data.id;
+ const update=(status,revision,extra={})=>call('patch',`/staff/${id}/status`,'doctor',{status,revision,confirmed:true,...extra});
+ assert.equal((await update('provider_confirmed',0,{providerId})).status,409);
+ assert.equal((await update('reviewed',0)).status,200);assert.equal((await update('declined',0)).status,409);
+ assert.equal((await update('provider_confirmed',1,{providerId})).status,200);
+ assert.equal((await call('patch',`/me/${id}/cancel`,'owner',{revision:2})).status,409);
+ assert.equal((await update('picked_up',2)).status,200);assert.equal((await update('handed_over',3)).status,200);
+ const result=await call('get','/me','owner');assert.equal(result.body.data.rows[0].status,'handed_over');assert.equal(result.body.data.rows[0].history.length,5);assert.match(result.headers['cache-control'],/no-store/);
+});

@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {checkTimes,checkState,grantCoversCheck,validLocation} from '../../../backend/src/utils/familySafetyRules.js';
+const now=new Date('2026-12-08T00:00:00Z');
+const times=checkTimes(15,now);
+test('server deadline and 24-hour retention',()=>{assert.equal(+times.dueAt,+now+900000);assert.equal(+times.expiresAt,+times.dueAt+86400000);});
+test('immediate alert is due immediately',()=>assert.equal(checkState(checkTimes(0,now),now),'missed'));
+test('unsupported timers rejected',()=>{for(const n of [-1,1,999,'15'])assert.throws(()=>checkTimes(n,now));});
+test('state changes at deadline without a browser timer',()=>{assert.equal(checkState(times,now),'waiting');assert.equal(checkState(times,times.dueAt),'missed');});
+test('early and late check-ins distinguish deadline',()=>{assert.equal(checkState({...times,closedAt:now},times.dueAt),'checked_in');assert.equal(checkState({...times,closedAt:times.dueAt},times.dueAt),'checked_in_late');});
+test('expiration overrides previous state',()=>assert.equal(checkState({...times,closedAt:now},times.expiresAt),'expired'));
+const grant={status:'active',safetyOptIn:true,ownerUserId:'owner',recipientUserId:'contact',expiresAt:new Date(+times.expiresAt+1)};
+test('only opted-in accepted contact with enough remaining access',()=>{assert.equal(grantCoversCheck(grant,'owner','contact',times.expiresAt,now),true);for(const g of [null,{...grant,status:'revoked'},{...grant,safetyOptIn:false},{...grant,expiresAt:times.dueAt},{...grant,recipientUserId:'other'}])assert.equal(grantCoversCheck(g,'owner','contact',times.expiresAt,now),false);});
+test('coordinate bounds and finite numbers',()=>{assert.equal(validLocation({lat:21,lng:79,accuracy:12}),true);for(const loc of [null,{lat:91,lng:79,accuracy:12},{lat:21,lng:181,accuracy:12},{lat:21,lng:79,accuracy:-1},{lat:NaN,lng:79,accuracy:12}])assert.equal(validLocation(loc),false);});

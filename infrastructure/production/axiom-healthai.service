@@ -1,0 +1,24 @@
+[Unit]
+Description=AXIOM HealthAI API (single-instance pilot)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=axiom-healthai
+Group=axiom-healthai
+WorkingDirectory=/opt/axiom-healthai/backend
+EnvironmentFile=/etc/axiom-healthai/backend.env
+ExecStart=/usr/bin/node src/server.js
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+StateDirectory=axiom-healthai
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

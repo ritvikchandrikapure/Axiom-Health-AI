@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { isHttpsOrigin, productionIssues, productionLogMeta, applyPrivateHeaders } from '../../../backend/src/utils/productionRules.js';
+const valid = { NODE_ENV: 'production', CLIENT_URL: 'https://clinic.example.com', ENABLE_TRANSACTIONS: true, TRUST_PROXY: 'loopback', JWT_ACCESS_SECRET: 'xYz01abc-unique-random-looking-test-only', FIELD_ENCRYPTION_KEY: '0123456789abcdef'.repeat(4) };
+test('production rules accept explicit HTTPS with transactions', () => assert.deepEqual(productionIssues(valid), []));
+test('origin rules reject wildcard, paths, credentials, and HTTP', () => { for (const s of ['*','http://clinic.example.com','https://clinic.example.com/path','https://user:pass@clinic.example.com','https://clinic.example.com/']) assert.equal(isHttpsOrigin(s), false); });
+test('production rejects wrong CORS origin', () => assert.ok(productionIssues({...valid,CORS_ORIGINS:'https://other.example.com'}).some(x=>x.path==='CORS_ORIGINS')));
+test('production rejects demo payments and disabled transactions', () => { const p=productionIssues({...valid,DEMO_PAYMENTS_ENABLED:'true',ENABLE_TRANSACTIONS:false}).map(x=>x.path); assert.ok(p.includes('DEMO_PAYMENTS_ENABLED')); assert.ok(p.includes('ENABLE_TRANSACTIONS')); });
+test('production rejects broad proxy trust and repeated secrets', () => { const p=productionIssues({...valid,TRUST_PROXY:'true',JWT_ACCESS_SECRET:'x'.repeat(40),FIELD_ENCRYPTION_KEY:'ab'.repeat(32)}).map(x=>x.path); assert.deepEqual(p,['TRUST_PROXY','JWT_ACCESS_SECRET','FIELD_ENCRYPTION_KEY']); });
+test('development settings unchanged', () => assert.deepEqual(productionIssues({NODE_ENV:'development'}),[]));
+test('production log metadata drops private identifiers, messages and stacks', () => assert.deepEqual(productionLogMeta({status:500,requestId:'request-1',error:'private email',stack:'secret',path:'/api/token',userId:'patient',organizationId:'org',method:'GET'}),{status:500,requestId:'request-1',method:'GET'}));
+test('private headers prevent API caching and referrer leakage', () => { const h={}; applyPrivateHeaders({setHeader:(k,v)=>h[k]=v}); assert.deepEqual(h,{'Cache-Control':'no-store',Pragma:'no-cache','Referrer-Policy':'no-referrer'}); });

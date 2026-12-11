@@ -1,0 +1,17 @@
+{
+  "name": "axiom-healthai-tests",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Unit tests run with no services. Integration tests start an in-memory MongoDB replica set.",
+  "scripts": {
+    "test:unit": "node --test \"backend/unit/*.test.js\" \"frontend/unit/*.test.js\"",
+    "test:integration": "node --test --test-concurrency=1 --test-timeout=120000 \"backend/integration/*.test.js\"",
+    "test": "npm run test:unit && npm run test:integration"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^10.1.2",
+    "supertest": "^7.0.0",
+    "socket.io-client": "^4.8.1"
+  }
+}

@@ -1,0 +1,25 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { gunzipSync } from 'node:zlib';
+import { sectionPlane,combineBounds,compressedAsset,structureMaterial,materialRuns } from '../../../frontend/src/components/anatomy/atlas24.js';
+import { optimizeAnatomy } from '../../../scripts/anatomy-optimize.mjs';
+import { createInflightReads,readKey } from '../../../frontend/src/lib/inflightReads.js';
+const bounds={min:[-10,0,-20],max:[10,100,20]};
+test('cutaway plane follows model-space axes and clamps extent',()=>{
+ assert.deepEqual(sectionPlane(bounds,'sagittal',25),{normal:[1,0,0],offset:-5,enabled:true});
+ assert.equal(sectionPlane(bounds,'axial',50).offset,50);
+ assert.equal(sectionPlane(bounds,'coronal',120).offset,20);
+ assert.equal(sectionPlane(bounds,'none',50).enabled,false);
+ assert.equal(sectionPlane(null,'axial',50).enabled,false);
+});
+test('combined bounds cover all loaded groups',()=>{assert.deepEqual(combineBounds([bounds,{min:[-25,2,-21],max:[0,120,1]}]),{min:[-25,0,-21],max:[10,120,20]});assert.equal(combineBounds([]),null);});
+test('only safe smaller gzip sibling is accepted',()=>{const group={file:'heart.bin',bytes:720};const c={file:'heart.bin.gz',encoding:'gzip',bytes:150};assert.equal(compressedAsset({...group,compressed:c}),c);for(const x of [{...c,file:'../heart.bin.gz'},{...c,bytes:720},{...c,encoding:'zip'},{...c,bytes:0}])assert.equal(compressedAsset({...group,compressed:x}),null);});
+test('source labels drive illustrative vascular colouring; unknown labels preserve default',()=>{const fallback=[.5,.5,.5];assert.notDeepEqual(structureMaterial('heart','aorta',fallback),structureMaterial('heart','vena cava',fallback));assert.equal(structureMaterial('heart','Structure FJ1',fallback),fallback);});
+test('material batches merge adjacent identical runs but preserve selected range',()=>{const parts=[0,1,2,3].map(i=>({key:String(i),start:i*3,count:3}));assert.deepEqual(materialRuns(parts,()=>[1,0,0],'2').map(r=>[r.start,r.count,r.highlight]),[[0,6,0],[6,3,1],[9,3,0]]);});
+test('compression is lossless, legacy binaries retained and manifest updated',async()=>{const dir=await fs.mkdtemp(path.join(os.tmpdir(),'anatomy24-'));try{const data=Buffer.alloc(7200);const g={id:'heart',file:'heart.bin',label:'Heart',bytes:data.length,min:[0,0,0],max:[1,1,1]};await fs.writeFile(path.join(dir,g.file),data);await fs.writeFile(path.join(dir,'manifest.json'),JSON.stringify({version:1,source:'BodyParts3D 4.0 PART-OF',groups:[g]}));const r=await optimizeAnatomy(dir,()=>{});const m=JSON.parse(await fs.readFile(path.join(dir,'manifest.json')));assert.ok(r.transferred<r.original);assert.ok(compressedAsset(m.groups[0]));assert.deepEqual(gunzipSync(await fs.readFile(path.join(dir,'heart.bin.gz'))),data);assert.deepEqual(await fs.readFile(path.join(dir,g.file)),data);await assert.rejects(async()=>{await fs.writeFile(path.join(dir,g.file),Buffer.alloc(5));await optimizeAnatomy(dir,()=>{});},/Invalid mesh size/);}finally{await fs.rm(dir,{recursive:true,force:true});}});
+test('in-flight identical read shares work, settled reads are never cached',async()=>{let n=0;const reads=createInflightReads();const loader=async()=>++n;const a=reads.run('a',loader),b=reads.run('a',loader);assert.equal(a,b);assert.deepEqual(await Promise.all([a,b]),[1,1]);assert.equal(reads.size,0);assert.equal(await reads.run('a',loader),2);});
+test('read keys isolate session revisions, write epochs and query parameters',()=>{const key=readKey(1,2,'/doctors',{b:1,a:2});assert.equal(key,readKey(1,2,'/doctors',{a:2,b:1}));assert.notEqual(key,readKey(2,2,'/doctors',{a:2,b:1}));assert.notEqual(key,readKey(1,3,'/doctors',{a:2,b:1}));assert.notEqual(key,readKey(1,2,'/doctors',{a:3,b:1}));});
+test('failed shared requests are removed and can be retried',async()=>{const reads=createInflightReads();const a=reads.run('a',()=>{throw Error('failure');});await assert.rejects(a,/failure/);assert.equal(reads.size,0);assert.equal(await reads.run('a',()=>42),42);});

@@ -1,0 +1,203 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Design tokens. Colours are space-separated RGB triplets so Tailwind can add opacity (bg-brand/20).
+ * :root = light theme, .dark = dark theme. The brand-* tokens are set from lib/theme.js
+ * (organisation colour or the person's accent); the values here are the default "Ocean" accent.
+ */
+:root {
+  --page-rgb: 243 246 245;
+  --surface-rgb: 255 255 255;
+  --surface-2-rgb: 247 250 249;
+  --line-rgb: 222 231 229;
+  --ink-rgb: 13 38 40;
+  --ink-soft-rgb: 49 73 75;
+  --ink-muted-rgb: 92 113 115;
+  --ink-faint-rgb: 138 156 157;
+  --shadow-rgb: 8 42 44;
+
+  --navy-rgb: 7 36 38;
+  --navy-800-rgb: 11 47 49;
+  --navy-700-rgb: 17 63 65;
+  --navy-600-rgb: 25 82 83;
+  --navy-300-rgb: 158 192 190;
+
+  --success-rgb: 22 150 101;
+  --success-50-rgb: 230 246 238;
+  --warning-rgb: 218 150 48;
+  --warning-50-rgb: 252 244 226;
+  --warning-ink-rgb: 140 92 12;
+  --danger-rgb: 205 70 80;
+  --danger-50-rgb: 252 236 237;
+  --danger-fill-rgb: 190 52 64;
+  --gold-rgb: 176 138 78;
+  --gold-50-rgb: 249 243 232;
+
+  --brand-rgb: 15 107 102;
+  --brand-50-rgb: 232 244 242;
+  --brand-100-rgb: 206 230 226;
+  --brand-600-rgb: 12 92 88;
+  --brand-700-rgb: 9 74 71;
+  --brand-contrast-rgb: 255 255 255;
+  --brand-fill-rgb: 15 107 102;
+  --brand-fill-2-rgb: 9 74 71;
+  --glow-rgb: 74 196 176;
+}
+
+.dark {
+  --page-rgb: 7 20 21;
+  --surface-rgb: 12 31 33;
+  --surface-2-rgb: 17 41 43;
+  --line-rgb: 30 58 60;
+  --ink-rgb: 234 244 242;
+  --ink-soft-rgb: 192 212 210;
+  --ink-muted-rgb: 143 168 166;
+  --ink-faint-rgb: 104 128 127;
+  --shadow-rgb: 0 0 0;
+
+  --navy-rgb: 5 22 23;
+  --navy-800-rgb: 10 33 35;
+  --navy-700-rgb: 18 48 50;
+  --navy-600-rgb: 30 68 70;
+  --navy-300-rgb: 140 172 170;
+
+  --success-rgb: 52 199 140;
+  --success-50-rgb: 14 50 40;
+  --warning-rgb: 240 184 90;
+  --warning-50-rgb: 58 44 17;
+  --warning-ink-rgb: 244 197 110;
+  --danger-rgb: 244 114 122;
+  --danger-50-rgb: 64 26 32;
+  --gold-rgb: 214 178 116;
+  --gold-50-rgb: 52 42 24;
+
+  --brand-rgb: 94 205 186;
+  --brand-50-rgb: 14 50 50;
+  --brand-100-rgb: 16 66 64;
+  --brand-600-rgb: 70 180 162;
+  --brand-700-rgb: 150 224 210;
+}
+
+@layer base {
+  html { font-family: 'Manrope Variable', Manrope, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+  body {
+    @apply bg-page text-ink antialiased;
+    background-image:
+      radial-gradient(1000px 420px at 92% -160px, rgb(var(--glow-rgb) / 0.13), transparent 70%),
+      radial-gradient(700px 340px at -8% -80px, rgb(var(--gold-rgb) / 0.07), transparent 70%);
+    background-repeat: no-repeat;
+    transition: background-color .2s ease, color .2s ease;
+  }
+  h1, h2, h3 { @apply text-ink font-semibold tracking-tight; }
+  h1 { font-family: 'Fraunces Variable', Fraunces, Georgia, serif; font-weight: 520; letter-spacing: -0.015em; font-variation-settings: 'opsz' 96, 'SOFT' 40; }
+  :focus-visible { @apply outline-none ring-2 ring-brand/70 ring-offset-2 ring-offset-surface; }
+  ::selection { background: rgb(var(--brand-fill-rgb) / 0.25); }
+  input[type='checkbox'], input[type='radio'] { accent-color: rgb(var(--brand-fill-rgb)); }
+  * { scrollbar-width: thin; scrollbar-color: rgb(var(--ink-faint-rgb) / 0.45) transparent; }
+  .dark { color-scheme: dark; }
+}
+
+@layer components {
+  .card { @apply rounded-2xl border border-line/80 bg-surface shadow-card; }
+  .card-interactive { @apply transition duration-200 hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-card-hover; }
+  .input-base { @apply block w-full rounded-xl border border-line bg-surface-2 px-3.5 py-2.5 text-sm text-ink shadow-[0_1px_0_rgb(var(--shadow-rgb)/0.04)] placeholder:text-ink-faint transition hover:border-ink-faint/60 focus:border-brand focus:bg-surface focus:outline-none focus:ring-4 focus:ring-brand/15 disabled:cursor-not-allowed disabled:bg-page disabled:text-ink-muted; }
+  .glass { @apply bg-surface/80 backdrop-blur-xl; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+@media print {
+  body { background: #fff !important; }
+  body * { visibility: hidden; }
+  .print-area, .print-area * { visibility: visible; }
+  .print-area { position: absolute; left: 0; top: 0; width: 100%; padding: 24px; background: #fff; --ink-rgb: 13 38 40; --ink-soft-rgb: 49 73 75; --ink-muted-rgb: 92 113 115; --line-rgb: 222 231 229; --surface-rgb: 255 255 255; --surface-2-rgb: 247 250 249; }
+  .no-print { display: none !important; }
+}
+
+/* Phase 9: baseline small-screen overflow and touch accessibility. */
+@layer base {
+  #root { min-width: 0; min-height: 100dvh; }
+  img, video, canvas { max-width: 100%; }
+  main { overflow-wrap: anywhere; }
+  @media (max-width: 640px) {
+    input:not([type='checkbox']):not([type='radio']), textarea, select { font-size: 16px; }
+    button, [role='button'] { min-height: 40px; }
+  }
+}
+
+/* Phase 14: mobile quick navigation and device safe areas. */
+.patient-mobile-nav { padding-bottom: env(safe-area-inset-bottom, 0px); }
+.connectivity-notice { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 1023px) {
+  .patient-mobile-content { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  #root:has(.patient-mobile-nav) .connectivity-notice { bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* Phase 18: compact, zoom-friendly chrome and readable touch targets. */
+@media (max-width: 639px) {
+  .portal-topbar .portal-popover { position: fixed; inset: 4.5rem 0.75rem auto; width: auto; max-height: calc(100dvh - 6rem); overflow-y: auto; }
+  .patient-mobile-nav a, .patient-mobile-nav button { min-height: 56px; }
+  main .card { min-width: 0; }
+}
+@media (max-width: 360px) {
+  .portal-topbar .org-switch-label { display: none; }
+}
+@media (pointer: coarse) {
+  .ui-button, .patient-mobile-nav a { min-height: 44px; }
+}
+html { scroll-padding-top: 5rem; }
+
+/* HealthAI 2.0: shared product design, with existing theme tokens retained. */
+.health-portal { background: radial-gradient(ellipse at 90% 0%,rgb(var(--brand-fill-rgb)/.055),transparent 45%),rgb(var(--page-rgb)); }
+.health-portal .card { border-radius: 22px; box-shadow: 0 1px 2px rgb(var(--shadow-rgb)/.04), 0 10px 30px -14px rgb(var(--shadow-rgb)/.14); }
+.health-portal .portal-topbar { min-height: 68px; box-shadow: 0 2px 10px rgb(var(--shadow-rgb)/.035); }
+.health-kicker { display:flex; align-items:center; gap:7px; font-size:11px; font-weight:700; letter-spacing:.12em; color:rgb(var(--brand-rgb)); }
+.health-hero { background: radial-gradient(ellipse at 88% 30%,#1f8a7d 0%,transparent 52%),radial-gradient(ellipse at 10% 120%,#b08a4e33 0%,transparent 48%),linear-gradient(125deg,#06292b,#0a403f 58%,#072e2e); box-shadow:0 22px 44px -18px #04282a66; }
+.health-hero-model { height:300px; min-width:0; background:radial-gradient(ellipse at center,#5fe0c61f,transparent 65%); }
+.health-hero-model::before,.anatomy-full::before { content:'';position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(#9fe8d80c 1px,transparent 1px),linear-gradient(90deg,#9fe8d80c 1px,transparent 1px);background-size:28px 28px;mask-image:radial-gradient(ellipse,#000,transparent 80%); }
+.anatomy-stage { width:100%; height:100%; }
+.anatomy-full { height:clamp(320px,58vh,540px);position:relative;background:radial-gradient(ellipse,#1d63875c,transparent 65%); }
+.health-action { transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease; }
+.health-action:hover { transform:translateY(-3px);border-color:rgb(var(--brand-rgb)/.45);box-shadow:0 10px 24px rgb(var(--shadow-rgb)/.09); }
+.health-action-icon { display:inline-flex;width:46px;height:46px;flex-shrink:0;align-items:center;justify-content:center;border-radius:15px;background:rgb(var(--brand-50-rgb));color:rgb(var(--brand-rgb)); }
+.health-tone-violet {background:#f3ecdc;color:#8a6a2c}.health-tone-cyan {background:#e2f3ef;color:#0b7a6c}
+.dark .health-tone-violet {background:#3a2f1a;color:#e8c98c}.dark .health-tone-cyan {background:#0f3f3a;color:#7fe0cc}
+.health-thinking {display:flex;gap:4px}.health-thinking i {width:5px;height:5px;border-radius:50%;background:rgb(var(--brand-rgb));animation:health-dot .9s ease-in-out infinite alternate}.health-thinking i:nth-child(2){animation-delay:.15s}.health-thinking i:nth-child(3){animation-delay:.3s}
+@keyframes health-dot {from{transform:translateY(0);opacity:.45}to{transform:translateY(-4px);opacity:1}}
+@keyframes health-appear {from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.health-dashboard,.health-chat-message {animation:health-appear .25s ease-out both}
+@media(min-width:768px){.health-hero-model{height:340px}}
+@media(max-width:767px){.health-hero-model{height:265px}}
+@media(prefers-reduced-motion:reduce){.health-action:hover{transform:none}.health-thinking i{animation:none}.health-dashboard,.health-chat-message{animation:none}}
+.health-workspace {animation:health-appear .25s ease-out both}
+.health-page-heading h1 {letter-spacing:-.035em}
+@media(prefers-reduced-motion:reduce){.health-workspace{animation:none}}
+
+/* HealthAI 2.1 — focused patient workflow and system explorer. */
+.booking-steps {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:5px;border:1px solid rgb(var(--line-rgb));border-radius:18px;background:rgb(var(--surface-2-rgb));}
+.booking-step {display:flex;align-items:center;gap:8px;min-width:0;padding:10px 8px;border-radius:13px;color:rgb(var(--ink-muted-rgb));}
+.booking-step-icon {display:grid;place-items:center;flex-shrink:0;width:32px;height:32px;border-radius:10px;background:rgb(var(--surface-rgb));color:rgb(var(--brand-rgb));}
+.booking-step.is-current {background:rgb(var(--surface-rgb));color:rgb(var(--ink-rgb));box-shadow:0 2px 10px rgb(var(--shadow-rgb)/.08);}
+.booking-step.is-current .booking-step-icon {background:rgb(var(--brand-fill-rgb));color:white;}
+.booking-step.is-done .booking-step-icon {background:rgb(var(--brand-50-rgb));color:rgb(var(--brand-rgb));}
+.record-timeline {list-style:none;padding:0;margin:0;display:grid;gap:14px;position:relative;}
+.record-timeline::before {content:'';position:absolute;left:19px;top:21px;bottom:21px;width:2px;background:rgb(var(--line-rgb));}
+.record-event {display:flex;align-items:flex-start;gap:12px;position:relative;min-width:0;}
+.record-event-icon {display:grid;place-items:center;width:40px;height:40px;flex-shrink:0;border-radius:14px;background:rgb(var(--brand-50-rgb));color:rgb(var(--brand-rgb));border:1px solid rgb(var(--line-rgb));}
+.health-step-enter {animation:health-appear .22s ease-out both;}
+.anatomy-control {min-width:44px;min-height:44px;}
+.health-portal :is(button,a,input,select,textarea):focus-visible {outline:2px solid rgb(var(--brand-rgb));outline-offset:3px;}
+@media(max-width:480px){.booking-step {flex-direction:column;align-items:center;text-align:center;padding:8px 3px;gap:5px;}.record-event{gap:8px;}.anatomy-full{height:clamp(290px,47vh,450px);}}
+@media(prefers-reduced-motion:reduce){.health-step-enter{animation:none;}}
+.health-portal label:has(input[type=radio]:focus-visible) {outline:2px solid rgb(var(--brand-rgb));outline-offset:3px;}
+
+/* Premium polish: serif numerals, gold hairlines, quieter chrome. */
+.stat-number { font-family: 'Fraunces Variable', Fraunces, Georgia, serif; font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: lining-nums tabular-nums; }
+.gold-rule { height: 1px; background: linear-gradient(90deg, rgb(var(--gold-rgb) / .7), transparent); }
+.nav-active-bar::before { content: ''; position: absolute; left: -12px; top: 22%; bottom: 22%; width: 3px; border-radius: 0 4px 4px 0; background: rgb(var(--gold-rgb)); }
+.ui-button { letter-spacing: 0.005em; }
+.health-portal main h2 { letter-spacing: -0.01em; }

@@ -1,0 +1,13 @@
+import mongoose from 'mongoose';
+import { tenantPlugin } from './plugins/tenantPlugin.js';
+import { ROUTINE_KINDS } from '../utils/notificationRules.js';
+const {Schema}=mongoose;
+const receipt=new Schema({userId:{type:Schema.Types.ObjectId,required:true,immutable:true},eventId:{type:String,required:true,immutable:true,match:/^[a-f0-9]{64}$/},readAt:{type:Date,required:true},expiresAt:{type:Date,required:true}},{timestamps:true});
+receipt.plugin(tenantPlugin);
+receipt.index({organizationId:1,userId:1,eventId:1},{unique:true});
+receipt.index({expiresAt:1},{expireAfterSeconds:0});
+const preference=new Schema({userId:{type:Schema.Types.ObjectId,required:true,immutable:true},muted:{type:[{type:String,enum:ROUTINE_KINDS}],default:[]}},{timestamps:true});
+preference.plugin(tenantPlugin);
+preference.index({organizationId:1,userId:1},{unique:true});
+export const NotificationReceipt=mongoose.models.NotificationReceipt||mongoose.model('NotificationReceipt',receipt);
+export const NotificationPreference=mongoose.models.NotificationPreference||mongoose.model('NotificationPreference',preference);

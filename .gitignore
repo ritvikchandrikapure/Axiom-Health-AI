@@ -1,0 +1,30 @@
+node_modules/
+dist/
+build/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+.vscode/
+.idea/
+*.pem
+*.key
+
+# document uploads (local storage adapter)
+backend/storage/
+
+# Local browser test screenshots
+tests/e2e/shots/
+
+# Locally downloaded reference anatomy (rebuild with npm run anatomy:setup)
+frontend/public/anatomy/*.bin
+frontend/public/anatomy/manifest.json
+anatomy-build-*/
+
+# Downloaded anatomy source files (local only)
+partof_BP3D_4.0_obj_99.zip
+partof_element_parts.txt
+frontend/public/anatomy/*.bin.gz
+frontend/public/anatomy/*.tmp

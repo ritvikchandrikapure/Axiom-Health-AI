@@ -1,0 +1,19 @@
+import { useSyncExternalStore } from 'react';
+import { Link } from 'react-router-dom';
+import { Smartphone, ShieldCheck, WifiOff, Bell, Download, RefreshCw } from 'lucide-react';
+import { getPwaState, subscribePwa, requestInstall, applyPwaUpdate } from '../../lib/pwa.js';
+export default function InstallPage() {
+  const state = useSyncExternalStore(subscribePwa, getPwaState);
+  const offlineText = { checking: 'Checking offline preparation…', ready: 'Public guide files are saved and this page is controlled by a service worker. Test offline before relying on them.', 'not-ready': 'Offline access is not verified. Connect and reload, then check again.', unsupported: 'Offline access is unavailable in this environment.' }[state.offline];
+  const pushSupported = typeof window !== 'undefined' && 'Notification' in window && 'PushManager' in window && 'serviceWorker' in navigator;
+  return <main className="mx-auto max-w-2xl space-y-5 px-4 py-6 sm:p-8">
+    <div className="flex flex-wrap items-center justify-between gap-3"><Link to="/" className="text-sm font-semibold text-brand underline">AXIOM HealthAI · Home</Link><a href="tel:112" className="rounded-xl bg-danger-fill px-4 py-3 text-sm font-bold text-white">Call 112 (India)</a></div>
+    <header className="card p-5 sm:p-7"><Smartphone className="mb-3 h-8 w-8 text-brand" aria-hidden/><h1 className="text-2xl sm:text-3xl">Install HealthAI on your device</h1><p className="mt-2 text-ink-muted">Use the same secure website in an app-like window. No app store or separate mobile application required.</p>
+      <div className="mt-5" role="status">{state.installed ? <p className="font-semibold text-success">Running as an installed app, or installation reported.</p> : state.installAvailable ? <button type="button" onClick={requestInstall} className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-brand-fill px-5 py-3 font-semibold text-white"><Download className="h-5 w-5" aria-hidden/>Install HealthAI</button> : <p className="text-sm text-ink-soft">Open your browser menu and choose Install app or Add to Home Screen.</p>}</div>
+      {state.message && <p role="status" className="mt-3 text-sm text-ink-muted">{state.message}</p>}
+    </header>
+    <section className="card space-y-3 p-5"><WifiOff className="h-6 w-6 text-brand" aria-hidden/><h2 className="text-lg">Offline emergency preparation</h2><p role="status" className="text-sm text-ink-soft">{offlineText}</p><a href="/emergency-offline/index.html" className="inline-block rounded-xl border border-line px-4 py-3 font-semibold text-brand">Open public first-aid guide</a><p className="text-xs text-ink-muted">Only public emergency guidance is saved offline.</p></section>
+    <section className="card space-y-2 p-5"><ShieldCheck className="h-6 w-6 text-brand" aria-hidden/><h2 className="text-lg">Privacy and updates</h2><p className="text-sm text-ink-soft">Private records are never stored offline.</p>{state.update ? <button type="button" onClick={applyPwaUpdate} className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-brand-fill px-4 py-3 font-semibold text-white"><RefreshCw className="h-4 w-4" aria-hidden/>Apply update and reload</button> : <p className="text-sm text-ink-muted">No waiting update reported.</p>}<p className="text-xs text-ink-muted">Save changes in all open tabs before applying an update.</p></section>
+    <section className="card space-y-2 p-5"><Bell className="h-6 w-6 text-brand" aria-hidden/><h2 className="text-lg">Browser notifications</h2><p className="text-sm text-ink-soft">{pushSupported ? 'This browser exposes web push APIs.' : 'Web push APIs are not available in this browser or mode.'} Notification delivery is not connected yet. No permission is requested and no emergency message is sent by this feature.</p></section>
+  </main>;
+}

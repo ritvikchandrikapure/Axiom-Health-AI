@@ -1,0 +1,24 @@
+{
+  "name": "axiom-healthai",
+  "version": "0.3.0",
+  "private": true,
+  "description": "AXIOM HealthAI: run everything with `npm run dev`. No Docker required.",
+  "scripts": {
+    "install:all": "npm --prefix backend install && npm --prefix frontend install && npm --prefix tests install",
+    "dev": "concurrently -n api,web -c blue,cyan \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\"",
+    "seed": "npm --prefix backend run seed",
+    "build": "npm --prefix frontend run build",
+    "test:unit": "npm --prefix tests run test:unit",
+    "test:integration": "npm --prefix tests run test:integration",
+    "smoke:deployment": "node infrastructure/production/smoke.mjs",
+    "install:locked": "npm ci --prefix backend && npm ci --prefix frontend && npm ci --prefix tests",
+    "anatomy:setup": "node scripts/anatomy-assets.mjs",
+    "anatomy:optimize": "node scripts/anatomy-optimize.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  },
+  "engines": {
+    "node": ">=22.9.0"
+  }
+}
