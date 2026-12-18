@@ -26,7 +26,7 @@ export const SYSTEM_ROLES = Object.freeze({
     permissions: [
       ...ORG_BASE, 'organization:update', ...G.member, ...G.role, ...G.audit, ...G.patient, ...G.operations,
       'appointment:read', 'appointment:manage', 'emergency:review', 'billing:read', 'billing:manage', ...G.bed,
-      'lab:read', 'pharmacy:read', 'ai:org:manage', ...G.self,
+      'lab:read', 'pharmacy:read', 'ai:org:manage',
     ],
   },
   doctor: {
@@ -34,7 +34,7 @@ export const SYSTEM_ROLES = Object.freeze({
     label: 'Doctor',
     permissions: [
       ...ORG_BASE, ...G.patient, ...G.clinical, 'appointment:read', 'appointment:manage', 'emergency:review',
-      'lab:read', 'lab:order', 'bed:read', 'ai:clinical:use', ...G.self,
+      'lab:read', 'lab:order', 'bed:read', 'ai:clinical:use',
     ],
   },
   clinic_owner_doctor: {
@@ -44,7 +44,7 @@ export const SYSTEM_ROLES = Object.freeze({
       ...ORG_BASE, 'organization:update', ...G.member, ...G.role, ...G.audit, ...G.patient, ...G.operations,
       'appointment:read', 'appointment:manage', 'emergency:review', 'billing:read', 'billing:manage', ...G.bed,
       'lab:read', 'lab:order', 'lab:manage', 'pharmacy:read', 'pharmacy:manage',
-      ...G.clinical, ...G.aiOrg, ...G.self,
+      ...G.clinical, ...G.aiOrg,
     ],
   },
   nurse: {
@@ -52,7 +52,7 @@ export const SYSTEM_ROLES = Object.freeze({
     label: 'Nurse',
     permissions: [
       ...ORG_BASE, 'patient:read', 'patient:update', 'clinical:read', 'clinical:write',
-      'appointment:read', 'emergency:review', 'lab:read', 'bed:read', ...G.self,
+      'appointment:read', 'emergency:review', 'lab:read', 'bed:read',
     ],
   },
   receptionist: {
@@ -60,23 +60,23 @@ export const SYSTEM_ROLES = Object.freeze({
     label: 'Receptionist',
     permissions: [
       ...ORG_BASE, 'patient:read', 'patient:create', 'patient:update',
-      'appointment:read', 'appointment:manage', 'billing:read', 'bed:read', ...G.self,
+      'appointment:read', 'appointment:manage', 'billing:read', 'bed:read',
     ],
   },
   lab_technician: {
     scope: 'organization',
     label: 'Lab Technician',
-    permissions: [...ORG_BASE, 'patient:read', 'lab:read', 'lab:manage', ...G.self],
+    permissions: [...ORG_BASE, 'patient:read', 'lab:read', 'lab:manage'],
   },
   pharmacist: {
     scope: 'organization',
     label: 'Pharmacist',
-    permissions: [...ORG_BASE, 'patient:read', 'pharmacy:read', 'pharmacy:manage', ...G.self],
+    permissions: [...ORG_BASE, 'patient:read', 'pharmacy:read', 'pharmacy:manage'],
   },
   billing_staff: {
     scope: 'organization',
     label: 'Billing Staff',
-    permissions: [...ORG_BASE, 'patient:read', 'billing:read', 'billing:manage', ...G.self],
+    permissions: [...ORG_BASE, 'patient:read', 'billing:read', 'billing:manage'],
   },
   patient: {
     scope: 'organization',

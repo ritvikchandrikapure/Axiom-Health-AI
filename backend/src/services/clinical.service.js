@@ -172,6 +172,9 @@ export async function removeAllergy(auth, patientId, allergyId, ctx) {
 // ---------------- the chart (clinician view) and "my records" (patient view) ----------------
 export async function patientChart(auth, patientId, ctx) {
   const patient = await requirePatient(auth, patientId);
+  if (!auth.permissions.has('clinical:read')) {
+    throw forbidden('You do not have clinical access', 'FORBIDDEN');
+  }
   const [encs, rxs] = await Promise.all([
     encounters(auth).find({ patientId, $or: [{ status: 'signed' }, { doctorUserId: auth.userId }] }, { sort: { visitDate: -1 }, limit: 100 }).lean(),
     prescriptions(auth).find({ patientId, $or: [{ status: { $in: ['issued', 'cancelled'] } }, { doctorUserId: auth.userId }] }, { sort: { createdAt: -1 }, limit: 100 }).lean(),

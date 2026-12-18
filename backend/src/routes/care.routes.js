@@ -35,7 +35,7 @@ export function careRoutes() {
   r.get('/me/records', ...guard, requirePermission('self:records:read'), c.myRecords);
 
   // clinical chart
-  r.get('/patients/:patientId/chart', ...guard, requirePermission('clinical:read'), validate({ params: params('patientId') }), c.patientChart);
+  r.get('/patients/:patientId/chart', ...guard, validate({ params: params('patientId') }), c.patientChart);
   r.post('/patients/:patientId/allergies', ...guard, requirePermission('clinical:write'), validate({ params: params('patientId'), body: v.allergy }), c.addAllergy);
   r.delete('/patients/:patientId/allergies/:allergyId', ...guard, requirePermission('clinical:write'), validate({ params: params('patientId', 'allergyId') }), c.removeAllergy);
 
