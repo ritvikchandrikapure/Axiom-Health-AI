@@ -55,7 +55,7 @@ export async function createRole(auth, input, ctx) {
   if (await repo.findOne({ name: input.name })) throw conflict('A role with that name already exists', 'ROLE_NAME_TAKEN');
   const role = await repo.create({ key: `custom_${slug}_${randomBytes(2).toString('hex')}`, name: input.name, description: input.description, permissions, createdBy: auth.userId });
   await recordAudit({ ctx, auth, action: 'role.created', resourceType: 'role', resourceId: role._id, metadata: { key: role.key, permissions } });
-  return role.toObject();
+  return { ...role.toObject(), id: String(role._id) };
 }
 
 export async function updateRole(auth, roleId, input, ctx) {
