@@ -2,7 +2,7 @@
   "name": "axiom-healthai-backend",
   "version": "0.2.0",
   "private": true,
-  "description": "AXIOM HealthAI API \u2014 multi-tenant healthcare SaaS (Phase 1-2 foundation)",
+  "description": "AXIOM HealthAI API — multi-tenant healthcare SaaS (Phase 1-2 foundation)",
   "type": "module",
   "engines": {
     "node": ">=22.9.0"
@@ -23,9 +23,9 @@
     "express": "^4.21.2",
     "express-rate-limit": "^7.5.0",
     "helmet": "^8.0.0",
-    "mongoose": "^8.9.5",
-    "nodemailer": "^6.9.16",
+    "mongoose": "^9.13.6",
+    "nodemailer": "^10.6.7",
     "socket.io": "^4.8.4",
-    "zod": "^3.25.76"
+    "zod": "^4.6.7"
   }
 }
